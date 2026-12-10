@@ -25,6 +25,7 @@ ARG HEALTH_PATH=/
 
 # ---------- stage 1: build ----------
 FROM node:22-alpine AS build
+ARG SOURCE_COMMIT=unknown
 ARG TEST_CMD
 ARG BUILD_CMD
 WORKDIR /app
