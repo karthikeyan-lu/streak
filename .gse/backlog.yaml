@@ -1,1 +1,78 @@
-items: []
+items:
+- id: TASK-001
+  title: 'Backend: habits + check-offs + streak logic + JSON API'
+  description: ''
+  artefact_type: code
+  sprint: 1
+  priority: must
+  complexity: 3
+  traces:
+    implements:
+    - REQ-001
+    - REQ-002
+    - REQ-003
+    - REQ-004
+    derives_from:
+    - card
+  acceptance_criteria: POST/GET /api/habits and POST /api/habits/:id/check behave per REQ-001..003; streak derivation per REQ-003; tests green.
+  status: planned
+  requires_review: true
+  delivered_at: null
+  completed_at: null
+  origin: ad-hoc
+  origin_ref: docs/project.md
+  git:
+    branch: null
+    branch_status: none
+    worktree: null
+    worktree_status: null
+    last_commit: null
+    uncommitted_changes: 0
+  github_issue: null
+  test_evidence:
+    status: absent
+    campaign_ref: null
+    timestamp: null
+    pass_rate: null
+    code_coverage: null
+    summary: null
+  created: '2026-12-10T15:28:56Z'
+  updated: '2026-12-10T15:28:56Z'
+- id: TASK-002
+  title: 'UI: Streak page (habits list, check-off, streak)'
+  description: ''
+  artefact_type: code
+  sprint: 1
+  priority: must
+  complexity: 2
+  traces:
+    implements:
+    - REQ-001
+    - REQ-002
+    - REQ-003
+    derives_from:
+    - card
+  acceptance_criteria: The page adds a habit, checks off today, shows the streak; tests green.
+  status: planned
+  requires_review: true
+  delivered_at: null
+  completed_at: null
+  origin: ad-hoc
+  origin_ref: docs/project.md
+  git:
+    branch: null
+    branch_status: none
+    worktree: null
+    worktree_status: null
+    last_commit: null
+    uncommitted_changes: 0
+  github_issue: null
+  test_evidence:
+    status: absent
+    campaign_ref: null
+    timestamp: null
+    pass_rate: null
+    code_coverage: null
+    summary: null
+  created: '2026-12-10T15:28:56Z'
+  updated: '2026-12-10T15:28:56Z'

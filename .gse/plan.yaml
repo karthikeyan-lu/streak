@@ -1,0 +1,50 @@
+version: 1
+id: PLN-001
+sprint: 1
+mode: full
+status: active
+goal: Sprint 1 — build the Streak MVP (habits + check-off + streak), first shippable increment.
+tasks:
+- id: TASK-001
+  order: 1
+  complexity: 3
+  branch: gse/sprint-01/feat/backend
+- id: TASK-002
+  order: 2
+  complexity: 2
+  branch: gse/sprint-01/feat/ui
+budget:
+  total: 6
+  consumed: 0
+  remaining: 6
+workflow:
+  expected:
+  - plan
+  - reqs
+  - design
+  - tests
+  - produce
+  - review
+  - fix
+  - deliver
+  completed:
+  - activity: plan
+    completed_at: '2026-12-10T15:28:56Z'
+    notes: sprint 1 — MVP, 2 tasks, 6 pts
+  active: reqs
+  pending:
+  - design
+  - tests
+  - produce
+  - review
+  - deliver
+  skipped:
+  - activity: preview
+    reason: simplified mockup only
+coherence:
+  last_evaluated: '2026-12-10T15:28:56Z'
+  scope_changes: []
+  alerts: []
+risks: []
+created: '2026-12-10T15:28:56Z'
+updated: '2026-12-10T15:28:56Z'
