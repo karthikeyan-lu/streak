@@ -15,17 +15,17 @@ items:
     derives_from:
     - card
   acceptance_criteria: POST/GET /api/habits and POST /api/habits/:id/check behave per REQ-001..003; streak derivation per REQ-003; tests green.
-  status: planned
+  status: delivered
   requires_review: true
-  delivered_at: null
+  delivered_at: '2026-12-10T15:35:17Z'
   completed_at: null
   origin: ad-hoc
   origin_ref: docs/project.md
   git:
     branch: null
-    branch_status: none
+    branch_status: deleted
     worktree: null
-    worktree_status: null
+    worktree_status: none
     last_commit: null
     uncommitted_changes: 0
   github_issue: null
@@ -53,12 +53,48 @@ items:
     derives_from:
     - card
   acceptance_criteria: The page adds a habit, checks off today, shows the streak; tests green.
-  status: planned
+  status: delivered
   requires_review: true
-  delivered_at: null
+  delivered_at: '2026-12-10T15:35:17Z'
   completed_at: null
   origin: ad-hoc
   origin_ref: docs/project.md
+  git:
+    branch: null
+    branch_status: deleted
+    worktree: null
+    worktree_status: none
+    last_commit: null
+    uncommitted_changes: 0
+  github_issue: null
+  test_evidence:
+    status: absent
+    campaign_ref: null
+    timestamp: null
+    pass_rate: null
+    code_coverage: null
+    summary: null
+  created: '2026-12-10T15:28:56Z'
+  updated: '2026-12-10T15:28:56Z'
+- id: TASK-003
+  title: Calendar heatmap for each habit (card headline, deferred from sprint 1 — RVW-010)
+  description: ''
+  artefact_type: code
+  sprint: null
+  priority: should
+  complexity: 2
+  traces:
+    implements:
+    - REQ-006
+    derives_from:
+    - RVW-010
+  acceptance_criteria: Each habit shows a contribution-style heatmap of recent days.
+  status: open
+  requires_review: true
+  delivered_at: null
+  completed_at: null
+  origin: review
+  origin_ref: docs/sprints/sprint-01/review.md
   git:
     branch: null
     branch_status: none
@@ -74,5 +110,5 @@ items:
     pass_rate: null
     code_coverage: null
     summary: null
-  created: '2026-12-10T15:28:56Z'
-  updated: '2026-12-10T15:28:56Z'
+  created: '2026-12-10T15:35:17Z'
+  updated: '2026-12-10T15:35:17Z'

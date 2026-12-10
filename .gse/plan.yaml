@@ -2,7 +2,7 @@ version: 1
 id: PLN-001
 sprint: 1
 mode: full
-status: active
+status: completed
 goal: Sprint 1 — build the Streak MVP (habits + check-off + streak), first shippable increment.
 tasks:
 - id: TASK-001
@@ -15,8 +15,8 @@ tasks:
   branch: gse/sprint-01/feat/ui
 budget:
   total: 6
-  consumed: 0
-  remaining: 6
+  consumed: 5
+  remaining: 1
 workflow:
   expected:
   - plan
@@ -31,20 +31,36 @@ workflow:
   - activity: plan
     completed_at: '2026-12-10T15:28:56Z'
     notes: sprint 1 — MVP, 2 tasks, 6 pts
-  active: reqs
-  pending:
-  - design
-  - tests
-  - produce
-  - review
-  - deliver
+  - activity: reqs
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: REQ-001..004 + REQ-101
+  - activity: design
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: habits + checks; pure streak module
+  - activity: tests
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: TST-001..008
+  - activity: produce
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: TASK-001+002 on feat/mvp
+  - activity: review
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: 10 findings (2 MEDIUM) -> fix inserted
+  - activity: fix
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: RVW-001..009 fixed; 22/22 green
+  - activity: deliver
+    completed_at: '2026-12-10T15:35:17Z'
+    notes: merged feat/mvp -> main; tagged v0.1.0
+  active: null
+  pending: []
   skipped:
   - activity: preview
     reason: simplified mockup only
 coherence:
-  last_evaluated: '2026-12-10T15:28:56Z'
+  last_evaluated: '2026-12-10T15:35:17Z'
   scope_changes: []
   alerts: []
 risks: []
 created: '2026-12-10T15:28:56Z'
-updated: '2026-12-10T15:28:56Z'
+updated: '2026-12-10T15:35:17Z'
