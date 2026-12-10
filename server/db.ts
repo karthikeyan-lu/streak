@@ -3,8 +3,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { streak } from "./streak.js";
 
-export type Item = { id: number; title: string; created_at: string };
+export type Habit = { id: number; name: string; streak: number; doneToday: boolean };
+type HabitRow = { id: number; name: string };
 
 // Pass ":memory:" in the tests: a fresh, empty database each time.
 export function openDb(dataDir: string, dbFile = "app.db"): DatabaseSync {
@@ -14,24 +16,71 @@ export function openDb(dataDir: string, dbFile = "app.db"): DatabaseSync {
     file = join(dataDir, dbFile);
   }
   const db = new DatabaseSync(file);
-  // Add a table: one more CREATE TABLE IF NOT EXISTS here (see docs/stack.md).
+  // The composite primary key makes a same-day double check idempotent (INSERT OR IGNORE).
   db.exec(`
-    CREATE TABLE IF NOT EXISTS items (
-      id         INTEGER PRIMARY KEY AUTOINCREMENT,
-      title      TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    )
+    CREATE TABLE IF NOT EXISTS habits (
+      id   INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS checks (
+      habit_id INTEGER NOT NULL,
+      date     TEXT NOT NULL,
+      PRIMARY KEY (habit_id, date)
+    );
   `);
   return db;
 }
 
-export function listItems(db: DatabaseSync): Item[] {
-  return db.prepare("SELECT id, title, created_at FROM items ORDER BY id").all() as Item[];
+function checkedDates(db: DatabaseSync, habitId: number): string[] {
+  const rows = db.prepare("SELECT date FROM checks WHERE habit_id = ?").all(habitId) as {
+    date: string;
+  }[];
+  return rows.map((row) => row.date);
 }
 
-export function addItem(db: DatabaseSync, title: string): Item {
+// All checks in one query, grouped by habit id — avoids one SELECT per habit when listing.
+function checksByHabit(db: DatabaseSync): Map<number, string[]> {
+  const rows = db.prepare("SELECT habit_id, date FROM checks").all() as {
+    habit_id: number;
+    date: string;
+  }[];
+  const grouped = new Map<number, string[]>();
+  for (const row of rows) {
+    const dates = grouped.get(row.habit_id);
+    if (dates) dates.push(row.date);
+    else grouped.set(row.habit_id, [row.date]);
+  }
+  return grouped;
+}
+
+function toHabit(row: HabitRow, dates: string[], today: string): Habit {
+  return {
+    id: row.id,
+    name: row.name,
+    streak: streak(dates, today),
+    doneToday: dates.includes(today),
+  };
+}
+
+export function listHabits(db: DatabaseSync, today: string): Habit[] {
+  const rows = db.prepare("SELECT id, name FROM habits ORDER BY id").all() as HabitRow[];
+  const grouped = checksByHabit(db);
+  return rows.map((row) => toHabit(row, grouped.get(row.id) ?? [], today));
+}
+
+export function addHabit(db: DatabaseSync, name: string): Habit {
   const row = db
-    .prepare("INSERT INTO items (title) VALUES (?) RETURNING id, title, created_at")
-    .get(title) as Item;
-  return row;
+    .prepare("INSERT INTO habits (name) VALUES (?) RETURNING id, name")
+    .get(name) as HabitRow;
+  return { id: row.id, name: row.name, streak: 0, doneToday: false };
+}
+
+// Records today for the habit and returns it; null when the habit id is unknown.
+export function checkHabit(db: DatabaseSync, id: number, today: string): Habit | null {
+  const row = db.prepare("SELECT id, name FROM habits WHERE id = ?").get(id) as
+    | HabitRow
+    | undefined;
+  if (!row) return null;
+  db.prepare("INSERT OR IGNORE INTO checks (habit_id, date) VALUES (?, ?)").run(id, today);
+  return toHabit(row, checkedDates(db, id), today);
 }

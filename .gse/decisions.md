@@ -58,3 +58,31 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
 - **Decision:** Run Streak in **Full** mode.
 - **Context:** persistence (node:sqlite) + CI (Dockerfile) + tests -> Full.
 - **Decided by:** user (carried choice)
+
+### DEC-003 — Local calendar-day semantics for today, checks and streaks
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:reqs
+- **Branch:** gse/sprint-01/feat/mvp
+- **Decision:** "today" is the **server's local calendar date**; a check-off **cannot be undone** this sprint; a streak counts **all calendar days**.
+- **Context:** the three open questions of the card (`docs/project.md`): server vs browser date, undo, active-days vs all-days. They shape REQ-002 and REQ-003 acceptance criteria and the data model.
+- **Options considered:**
+  1. Server-local date · all calendar days · no undo.
+  2. Browser-local date · habit's active days · undo supported.
+- **Chosen:** option 1.
+- **Excluded alternative:** storing the browser's timezone on the request (a `X-Local-Date` header) — excluded because it complicates the API for a single-user app and makes "today" ambiguous across tabs; consequence: a user travelling across timezones sees the server's day boundary.
+- **Rationale:** one authoritative definition of "today" keeps the API, the database and the tests consistent (the same date is used to write a check and to compute the streak). Undo and per-habit cadences are out of scope of the MVP (backlog).
+- **Consequence horizon:**
+  - **Now:** checks and streaks are deterministic; tests inject a fixed `today`.
+  - **3 months:** if reminders or multi-timezone users arrive, revisit the date source.
+  - **1 year:** undo / per-habit schedules become backlog items; the schema (composite PK per day) already accommodates undo by deleting the row.
+- **Reversibility:** Low cost — the date source and undo policy are isolated behind the `today()` helper and the `checks` table.
+- **Review trigger:** the first reminder feature, or a user request for undo.
+- **Traces:**
+  - derives_from: [REQ-002, REQ-003]
+  - impacts: [DES-001, DES-003, DES-004]
+- **Status:** accepted
+- **Decided by:** user (carried choice)
