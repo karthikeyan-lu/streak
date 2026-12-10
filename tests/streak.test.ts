@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { localDay, streak, todayLocal } from "../server/streak";
+import { localDay, recentDays, streak, todayLocal } from "../server/streak";
+import { weekday } from "../src/App";
 
 const TODAY = "2026-12-10";
 
@@ -45,5 +46,39 @@ describe("local date helpers", () => {
 
   it("treats todayLocal() as the local calendar date", () => {
     expect(todayLocal()).toBe(localDay(new Date()));
+  });
+});
+
+describe("weekday()", () => {
+  it("returns the local weekday of a YYYY-MM-DD day (0 = Sunday)", () => {
+    // RVW-016 — the row-placement helper used to align the heatmap columns by week.
+    expect(weekday("2026-12-10")).toBe(4); // Thursday
+    expect(weekday("2026-09-11")).toBe(5); // Friday
+    expect(weekday("2026-12-06")).toBe(0); // Sunday
+    expect(weekday("2026-12-07")).toBe(1); // Monday
+  });
+});
+
+describe("recentDays()", () => {
+  it("returns the window oldest first, ending today", () => {
+    // TST-009 — the bounded recent window backing the heatmap.
+    const window = recentDays(TODAY, 91);
+    expect(window).toHaveLength(91);
+    expect(window[0]).toBe("2026-09-11"); // TODAY - 90 days
+    expect(window[window.length - 1]).toBe(TODAY);
+  });
+
+  it("is consecutive, day by day", () => {
+    const window = recentDays(TODAY, 91);
+    for (let i = 1; i < window.length; i += 1) {
+      const [y, m, d] = window[i - 1].split("-").map(Number);
+      expect(localDay(new Date(y, m - 1, d + 1))).toBe(window[i]);
+    }
+  });
+
+  it("handles a one-day window and a month boundary", () => {
+    expect(recentDays(TODAY, 1)).toEqual([TODAY]);
+    expect(recentDays("2026-12-01", 2)).toEqual(["2026-11-30", "2026-12-01"]);
+    expect(recentDays(TODAY, 0)).toEqual([]);
   });
 });

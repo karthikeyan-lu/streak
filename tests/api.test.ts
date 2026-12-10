@@ -86,6 +86,32 @@ describe("habits API", () => {
     expect(res.body[0]).toMatchObject({ id: habit.id, name: "Read", streak: 2, doneToday: true });
   });
 
+  it("ships a bounded, correct recent history per habit (heatmap data)", async () => {
+    // TST-009 — history: length 91, oldest first ending today, checked flags correct.
+    const created = await request(app).post("/api/habits").send({ name: "Read" });
+    const habit = created.body;
+    expect(habit.history).toHaveLength(91);
+    expect(habit.history.every((d: { checked: boolean }) => d.checked === false)).toBe(true);
+
+    today = "2026-12-09";
+    await request(app).post(`/api/habits/${habit.id}/check`);
+    today = "2026-12-10";
+    await request(app).post(`/api/habits/${habit.id}/check`);
+
+    const res = await request(app).get("/api/habits");
+    const history = res.body[0].history as { date: string; checked: boolean }[];
+    expect(history).toHaveLength(91);
+    expect(history[0].date).toBe("2026-09-11"); // today − 90 days
+    expect(history[history.length - 1].date).toBe("2026-12-10");
+    // exactly the two seeded days are filled, oldest first
+    expect(history.filter((d) => d.checked).map((d) => d.date)).toEqual([
+      "2026-12-09",
+      "2026-12-10",
+    ]);
+    // no duplicate day in the window
+    expect(new Set(history.map((d) => d.date)).size).toBe(91);
+  });
+
   it("returns 404 for an unknown habit", async () => {
     // TST-006
     const res = await request(app).post("/api/habits/999/check");

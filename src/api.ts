@@ -1,5 +1,13 @@
 // The page talks to the server only through these functions (easy to replace in the tests).
-export type Habit = { id: number; name: string; streak: number; doneToday: boolean };
+// One day of the bounded recent window returned with each habit (for the heatmap).
+export type HabitHistory = { date: string; checked: boolean };
+export type Habit = {
+  id: number;
+  name: string;
+  streak: number;
+  doneToday: boolean;
+  history: HabitHistory[];
+};
 
 // Turn a non-ok response into an Error message: prefer the JSON `{ error }` when the body is
 // JSON, otherwise fall back to the HTTP status so a non-JSON error is never swallowed.

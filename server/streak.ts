@@ -27,3 +27,16 @@ export function streak(checkedDates: string[], today: string): number {
   }
   return count;
 }
+
+// The `days` local calendar days ending at `today` (inclusive), oldest first. Bounds the recent
+// window shipped to the client for the heatmap (e.g. 91 days ≈ 13 weeks). Pure, no I/O.
+export function recentDays(today: string, days: number): string[] {
+  const [year, month, day] = today.split("-").map(Number);
+  const cursor = new Date(year, month - 1, day); // local midnight
+  const result: string[] = [];
+  for (let i = 0; i < days; i += 1) {
+    result.push(localDay(cursor));
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return result.reverse(); // oldest first, ending at `today`
+}

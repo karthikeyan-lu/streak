@@ -26,7 +26,7 @@ export function createApp(db: DatabaseSync, options: AppOptions = {}) {
       res.status(400).json({ error: "name must have 1 to 50 characters" });
       return;
     }
-    res.status(201).json(addHabit(db, name));
+    res.status(201).json(addHabit(db, name, today()));
   });
 
   app.post("/api/habits/:id/check", (req, res) => {
