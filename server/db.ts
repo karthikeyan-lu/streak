@@ -38,8 +38,22 @@ function checkedDates(db: DatabaseSync, habitId: number): string[] {
   return rows.map((row) => row.date);
 }
 
-function toHabit(db: DatabaseSync, row: HabitRow, today: string): Habit {
-  const dates = checkedDates(db, row.id);
+// All checks in one query, grouped by habit id — avoids one SELECT per habit when listing.
+function checksByHabit(db: DatabaseSync): Map<number, string[]> {
+  const rows = db.prepare("SELECT habit_id, date FROM checks").all() as {
+    habit_id: number;
+    date: string;
+  }[];
+  const grouped = new Map<number, string[]>();
+  for (const row of rows) {
+    const dates = grouped.get(row.habit_id);
+    if (dates) dates.push(row.date);
+    else grouped.set(row.habit_id, [row.date]);
+  }
+  return grouped;
+}
+
+function toHabit(row: HabitRow, dates: string[], today: string): Habit {
   return {
     id: row.id,
     name: row.name,
@@ -50,7 +64,8 @@ function toHabit(db: DatabaseSync, row: HabitRow, today: string): Habit {
 
 export function listHabits(db: DatabaseSync, today: string): Habit[] {
   const rows = db.prepare("SELECT id, name FROM habits ORDER BY id").all() as HabitRow[];
-  return rows.map((row) => toHabit(db, row, today));
+  const grouped = checksByHabit(db);
+  return rows.map((row) => toHabit(row, grouped.get(row.id) ?? [], today));
 }
 
 export function addHabit(db: DatabaseSync, name: string): Habit {
@@ -67,5 +82,5 @@ export function checkHabit(db: DatabaseSync, id: number, today: string): Habit |
     | undefined;
   if (!row) return null;
   db.prepare("INSERT OR IGNORE INTO checks (habit_id, date) VALUES (?, ?)").run(id, today);
-  return toHabit(db, row, today);
+  return toHabit(row, checkedDates(db, id), today);
 }

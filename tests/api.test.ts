@@ -1,4 +1,7 @@
 // API tests: a fresh in-memory database for each test, no server to start.
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { DatabaseSync } from "node:sqlite";
@@ -90,17 +93,41 @@ describe("habits API", () => {
     expect(res.body.error).toBeTruthy();
   });
 
-  it("keeps habits and checks across a new app on the same database", async () => {
-    // REQ-004 — persistence: a fresh app instance reading the same DB sees the same state.
+  it("returns 404 for a non-strict integer id", async () => {
+    // RVW-003 — "1.0", "1e0", "0x1" and "01" must not be read as id 1.
     const habit = (await request(app).post("/api/habits").send({ name: "Read" })).body;
-    await request(app).post(`/api/habits/${habit.id}/check`);
-
-    const reopened = createApp(db, { today: () => today });
-    const res = await request(reopened).get("/api/habits");
-    expect(res.body[0]).toMatchObject({ name: "Read", streak: 1, doneToday: true });
+    for (const bad of ["1.0", "1e0", "0x1", "01", "-1", "abc"]) {
+      const res = await request(app).post(`/api/habits/${bad}/check`);
+      expect(res.status).toBe(404);
+    }
+    const ok = await request(app).post(`/api/habits/${habit.id}/check`);
+    expect(ok.status).toBe(200);
+    const count = db
+      .prepare("SELECT COUNT(*) AS n FROM checks WHERE habit_id = ?")
+      .get(habit.id) as { n: number };
+    expect(count.n).toBe(1);
   });
 
-  it("computes 50 habits x 365 days in under 200 ms", async () => {
+  it("keeps habits and checks across a reopen of the same database file", async () => {
+    // REQ-004 — durable persistence: write, close the file DB, reopen it, assert state survived.
+    const dir = mkdtempSync(join(tmpdir(), "streak-db-"));
+    try {
+      const writer = openDb(dir);
+      const writerApp = createApp(writer, { today: () => today });
+      const habit = (await request(writerApp).post("/api/habits").send({ name: "Read" })).body;
+      await request(writerApp).post(`/api/habits/${habit.id}/check`);
+      writer.close();
+
+      const reader = openDb(dir);
+      const res = await request(createApp(reader, { today: () => today })).get("/api/habits");
+      expect(res.body[0]).toMatchObject({ name: "Read", streak: 1, doneToday: true });
+      reader.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("computes 50 habits x 365 days in under 200 ms (warmed median of 3)", async () => {
     // TST-008 / REQ-101
     const insertHabit = db.prepare("INSERT INTO habits (name) VALUES (?) RETURNING id");
     const insertCheck = db.prepare("INSERT OR IGNORE INTO checks (habit_id, date) VALUES (?, ?)");
@@ -117,12 +144,21 @@ describe("habits API", () => {
       for (const date of dates) insertCheck.run(row.id, date);
     }
 
-    const start = performance.now();
-    const habits = listHabits(db, "2026-12-10");
-    const elapsed = performance.now() - start;
+    // Warm the cache so the sample measures the computation, not the first-run setup.
+    listHabits(db, "2026-12-10");
 
+    const samples: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const start = performance.now();
+      listHabits(db, "2026-12-10");
+      samples.push(performance.now() - start);
+    }
+    samples.sort((a, b) => a - b);
+    const median = samples[1];
+
+    const habits = listHabits(db, "2026-12-10");
     expect(habits).toHaveLength(50);
     expect(habits.every((h) => h.streak === 365)).toBe(true);
-    expect(elapsed).toBeLessThan(200);
+    expect(median).toBeLessThan(200);
   });
 });

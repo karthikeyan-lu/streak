@@ -30,6 +30,11 @@ describe("streak()", () => {
   it("crosses a month boundary", () => {
     expect(streak(["2026-11-30", "2026-12-01"], "2026-12-01")).toBe(2);
   });
+
+  it("crosses a year boundary", () => {
+    // RVW-004 — a run spanning New Year's Eve still counts both days.
+    expect(streak(["2026-12-31", "2027-01-01"], "2027-01-01")).toBe(2);
+  });
 });
 
 describe("local date helpers", () => {

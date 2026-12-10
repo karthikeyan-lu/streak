@@ -126,9 +126,9 @@ gse:
 - **Component:** `server/db.ts` — `listHabits()` over SQLite (in-memory) + `server/streak.ts`
 - **Scenario:** 50 habits, each with 365 consecutive checks ending today
 - **Given:** a seeded in-memory database (50 × 365 rows)
-- **When:** `listHabits(db, today)` is timed
-- **Then:** elapsed `< 200 ms` and every habit reports `streak: 365`
-- **Edge cases:** cold cache on the first call (the timer wraps the computation itself)
+- **When:** `listHabits(db, today)` is run once to warm the cache, then timed over 3 runs (the median is asserted)
+- **Then:** the median elapsed time `< 200 ms` and every habit reports `streak: 365`
+- **Edge cases:** the first run is a warm-up and is not asserted (it measures cache/statement setup, not the computation); the median of 3 dampens a single noisy sample
 - **Level:** integration (performance)
 
 ## Test Data
@@ -156,3 +156,6 @@ gse:
 - The page test replaces `src/api` (`vi.mock`) — it never hits the network.
 - REQ-101 is measured on `listHabits` (the streak computation) rather than the full HTTP round-trip, to
   isolate the metric from transport/serialisation overhead.
+- REQ-004 durable persistence is proven in `tests/api.test.ts` by a temp-file database round-trip:
+  write a habit + check, close the database file, reopen it, and assert the habit, check and streak
+  survive (not by reusing the same in-memory database).

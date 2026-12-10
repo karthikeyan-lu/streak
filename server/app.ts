@@ -30,8 +30,11 @@ export function createApp(db: DatabaseSync, options: AppOptions = {}) {
   });
 
   app.post("/api/habits/:id/check", (req, res) => {
-    const id = Number(req.params.id);
-    const habit = Number.isInteger(id) ? checkHabit(db, id, today()) : null;
+    const raw = req.params.id;
+    const id = Number(raw);
+    // Strict integer id only: reject "1.0", "1e0", "0x1", "01" and non-numeric ids.
+    const valid = /^\d+$/.test(raw) && Number.isInteger(id) && String(id) === raw;
+    const habit = valid ? checkHabit(db, id, today()) : null;
     if (!habit) {
       res.status(404).json({ error: "habit not found" });
       return;
