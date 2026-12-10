@@ -1,27 +1,25 @@
 version: 1
-id: PLN-001
-sprint: 1
+id: PLN-002
+sprint: 2
 mode: full
-status: completed
-goal: Sprint 1 — build the Streak MVP (habits + check-off + streak), first shippable increment.
+status: active
+goal: Sprint 2 — make Streak look like a real product (heatmap + UI polish).
 tasks:
-- id: TASK-001
+- id: TASK-003
   order: 1
-  complexity: 3
-  branch: gse/sprint-01/feat/backend
-- id: TASK-002
-  order: 2
   complexity: 2
-  branch: gse/sprint-01/feat/ui
+  branch: gse/sprint-02/feat/ui
+- id: TASK-004
+  order: 2
+  complexity: 3
+  branch: gse/sprint-02/feat/ui
 budget:
-  total: 6
-  consumed: 5
-  remaining: 1
+  total: 5
+  consumed: 0
+  remaining: 5
 workflow:
   expected:
   - plan
-  - reqs
-  - design
   - tests
   - produce
   - review
@@ -29,38 +27,23 @@ workflow:
   - deliver
   completed:
   - activity: plan
-    completed_at: '2026-12-10T15:28:56Z'
-    notes: sprint 1 — MVP, 2 tasks, 6 pts
-  - activity: reqs
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: REQ-001..004 + REQ-101
-  - activity: design
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: habits + checks; pure streak module
-  - activity: tests
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: TST-001..008
-  - activity: produce
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: TASK-001+002 on feat/mvp
-  - activity: review
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: 10 findings (2 MEDIUM) -> fix inserted
-  - activity: fix
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: RVW-001..009 fixed; 22/22 green
-  - activity: deliver
-    completed_at: '2026-12-10T15:35:17Z'
-    notes: merged feat/mvp -> main; tagged v0.1.0
-  active: null
-  pending: []
+    completed_at: '2026-12-10T15:36:53Z'
+    notes: sprint 2 — heatmap + UI, 2 tasks, 5 pts
+  active: produce
+  pending:
+  - review
+  - deliver
   skipped:
+  - activity: reqs
+    reason: REQ-001..004/101 carried (UI-only sprint)
+  - activity: design
+    reason: no structural change
   - activity: preview
-    reason: simplified mockup only
+    reason: the UI itself is the deliverable
 coherence:
-  last_evaluated: '2026-12-10T15:35:17Z'
+  last_evaluated: '2026-12-10T15:36:53Z'
   scope_changes: []
   alerts: []
 risks: []
-created: '2026-12-10T15:28:56Z'
-updated: '2026-12-10T15:35:17Z'
+created: '2026-12-10T15:36:53Z'
+updated: '2026-12-10T15:36:53Z'
