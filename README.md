@@ -1,6 +1,9 @@
-# streak
+# Streak
 
-<One sentence: who it is for, which problem it solves.>
+A person building daily habits records each day's check-off, sees the current streak, and gets
+a GitHub-style heatmap of the recent past.
+
+**Live:** <https://streak-v06.gse.streamtex.org>
 
 ## Run it
 
