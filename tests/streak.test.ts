@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { localDay, recentDays, streak, todayLocal } from "../server/streak";
+import { weekday } from "../src/App";
 
 const TODAY = "2026-12-10";
 
@@ -45,6 +46,16 @@ describe("local date helpers", () => {
 
   it("treats todayLocal() as the local calendar date", () => {
     expect(todayLocal()).toBe(localDay(new Date()));
+  });
+});
+
+describe("weekday()", () => {
+  it("returns the local weekday of a YYYY-MM-DD day (0 = Sunday)", () => {
+    // RVW-016 — the row-placement helper used to align the heatmap columns by week.
+    expect(weekday("2026-12-10")).toBe(4); // Thursday
+    expect(weekday("2026-09-11")).toBe(5); // Friday
+    expect(weekday("2026-12-06")).toBe(0); // Sunday
+    expect(weekday("2026-12-07")).toBe(1); // Monday
   });
 });
 

@@ -80,15 +80,84 @@ describe("App", () => {
     expect(screen.getByText("3-day streak")).toBeTruthy();
     expect(screen.getByText("Not yet today")).toBeTruthy();
 
-    // TST-009 — the heatmap has one cell per history day (91), and only the seeded days are filled.
-    const cells = container.querySelectorAll("[data-date]");
+    // TST-009 — one cell per history day (91), oldest first; geometry checked, not just counts.
+    const cells = Array.from(container.querySelectorAll("[data-date]")) as HTMLElement[];
     expect(cells).toHaveLength(91);
-    expect(container.querySelectorAll('[data-date][data-checked="true"]')).toHaveLength(3);
+    const dates = cells.map((c) => c.dataset.date as string);
+    const iso = (d: Date): string =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+        d.getDate(),
+      ).padStart(2, "0")}`;
+    // the data-dates are strictly increasing and consecutive, exactly one day apart
+    for (let i = 1; i < dates.length; i += 1) {
+      const [y, m, d] = dates[i - 1].split("-").map(Number);
+      expect(dates[i]).toBe(iso(new Date(y, m - 1, d + 1)));
+    }
+    expect(dates[0]).toBe("2026-09-11"); // today − 90 days
+    expect(dates[90]).toBe("2026-12-10"); // the last cell is the server's today
+
+    // the checked cells are exactly the seeded days, in order
+    const checked = Array.from(
+      container.querySelectorAll('[data-date][data-checked="true"]'),
+    ) as HTMLElement[];
+    expect(checked.map((c) => c.dataset.date)).toEqual([
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+    ]);
+
     // each cell carries the date in its tooltip (why a cell is drawn)
-    expect((cells[0] as HTMLElement).getAttribute("title")).toMatch(/^\d{4}-\d{2}-\d{2} — /);
-    expect((cells[0] as HTMLElement).getAttribute("data-date")).toBe("2026-09-11");
-    // the grid is exposed as one labelled image for assistive tech
-    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("3 of the last 91 days");
+    expect(cells[0].getAttribute("title")).toMatch(/^\d{4}-\d{2}-\d{2} — /);
+    // the grid is exposed as one labelled image for assistive tech, mentioning the streak
+    const label = screen.getByRole("img").getAttribute("aria-label") ?? "";
+    expect(label).toContain("3 of the last 91 days");
+    expect(label).toContain("3-day streak");
+    // a non-colour legend is present alongside the grid
+    expect(screen.getByText(/less/)).toBeTruthy();
+    expect(screen.getByText(/more/)).toBeTruthy();
+  });
+
+  it("shows a dedicated load error with a working Retry when the initial fetch rejects", async () => {
+    // RVW-011 / RVW-017 — a failed initial load must not masquerade as the empty state.
+    const fetch = vi.mocked(fetchHabits);
+    fetch.mockRejectedValueOnce(new Error("GET /api/habits: 500"));
+
+    render(<App />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/couldn't load/i);
+    expect(screen.queryByText("No habits yet — add your first one")).toBeNull();
+
+    // Retry re-fetches; a successful second load shows the habits.
+    fetch.mockResolvedValueOnce([
+      { id: 1, name: "Read", streak: 3, doneToday: false, history: [] },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: /Retry/i }));
+
+    expect(await screen.findByRole("heading", { name: "Read" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the add form disabled until the initial fetch completes (no dropped habit)", async () => {
+    // RVW-018 — a habit cannot be created while the initial load is still in flight.
+    const fetch = vi.mocked(fetchHabits);
+    let resolveFetch!: (habits: Habit[]) => void;
+    fetch.mockImplementationOnce(() => new Promise<Habit[]>((resolve) => (resolveFetch = resolve)));
+
+    render(<App />);
+
+    const input = screen.getByLabelText("Habit name") as HTMLInputElement;
+    const add = screen.getByRole("button", { name: "Add habit" }) as HTMLButtonElement;
+    expect(input.disabled).toBe(true);
+    expect(add.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: "Exercise" } });
+    expect(add.disabled).toBe(true); // still disabled: the load has not finished
+
+    resolveFetch([]);
+    await screen.findByText("No habits yet — add your first one");
+    expect(input.disabled).toBe(false);
+    expect(add.disabled).toBe(false);
   });
 
   it("adds a habit from the form, enabled only once a name is typed", async () => {
@@ -104,6 +173,8 @@ describe("App", () => {
     fireEvent.click(add);
 
     expect(await screen.findByRole("heading", { name: "Exercise" })).toBeTruthy();
+    // RVW-019 — a zero streak shows a neutral label, not the "Start today" CTA
+    expect(screen.getByText("No streak yet")).toBeTruthy();
   });
 
   it("rejects an over-long name inline without calling the API", async () => {
