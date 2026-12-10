@@ -89,17 +89,17 @@ items:
     derives_from:
     - RVW-010
   acceptance_criteria: Each habit shows a contribution-style heatmap of recent days.
-  status: planned
+  status: delivered
   requires_review: true
-  delivered_at: null
+  delivered_at: '2026-12-10T15:42:56Z'
   completed_at: null
   origin: review
   origin_ref: docs/sprints/sprint-01/review.md
   git:
     branch: null
-    branch_status: none
+    branch_status: deleted
     worktree: null
-    worktree_status: null
+    worktree_status: none
     last_commit: null
     uncommitted_changes: 0
   github_issue: null
@@ -128,17 +128,17 @@ items:
     - card
     - REQ-003
   acceptance_criteria: Habits render as cards with a due/streak emphasis, relative labels ("checked today", "N-day streak"), a tidy add form, an empty state and loading/pending feedback; responsive.
-  status: planned
+  status: delivered
   requires_review: true
-  delivered_at: null
+  delivered_at: '2026-12-10T15:42:56Z'
   completed_at: null
   origin: review
   origin_ref: docs/sprints/sprint-01/review.md
   git:
     branch: null
-    branch_status: none
+    branch_status: deleted
     worktree: null
-    worktree_status: null
+    worktree_status: none
     last_commit: null
     uncommitted_changes: 0
   github_issue: null

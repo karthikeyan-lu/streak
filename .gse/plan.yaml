@@ -2,7 +2,7 @@ version: 1
 id: PLN-002
 sprint: 2
 mode: full
-status: active
+status: completed
 goal: Sprint 2 — make Streak look like a real product (heatmap + UI polish).
 tasks:
 - id: TASK-003
@@ -15,8 +15,8 @@ tasks:
   branch: gse/sprint-02/feat/ui
 budget:
   total: 5
-  consumed: 0
-  remaining: 5
+  consumed: 5
+  remaining: 0
 workflow:
   expected:
   - plan
@@ -29,10 +29,23 @@ workflow:
   - activity: plan
     completed_at: '2026-12-10T15:36:53Z'
     notes: sprint 2 — heatmap + UI, 2 tasks, 5 pts
-  active: produce
-  pending:
-  - review
-  - deliver
+  - activity: tests
+    completed_at: '2026-12-10T15:42:56Z'
+    notes: TST-009 + grown TST-007
+  - activity: produce
+    completed_at: '2026-12-10T15:42:56Z'
+    notes: TASK-003+004 on feat/ui
+  - activity: review
+    completed_at: '2026-12-10T15:42:56Z'
+    notes: 10 findings (1 MEDIUM) -> fix inserted
+  - activity: fix
+    completed_at: '2026-12-10T15:42:56Z'
+    notes: RVW-011..020 fixed; 32/32 green
+  - activity: deliver
+    completed_at: '2026-12-10T15:42:56Z'
+    notes: merged feat/ui -> main; tagged v0.2.0
+  active: null
+  pending: []
   skipped:
   - activity: reqs
     reason: REQ-001..004/101 carried (UI-only sprint)
@@ -41,9 +54,9 @@ workflow:
   - activity: preview
     reason: the UI itself is the deliverable
 coherence:
-  last_evaluated: '2026-12-10T15:36:53Z'
+  last_evaluated: '2026-12-10T15:42:56Z'
   scope_changes: []
   alerts: []
 risks: []
 created: '2026-12-10T15:36:53Z'
-updated: '2026-12-10T15:36:53Z'
+updated: '2026-12-10T15:42:56Z'
