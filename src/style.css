@@ -1,18 +1,245 @@
-body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-form { display: flex; gap: 0.5rem; align-items: center; }
-input { flex: 1; padding: 0.4rem; }
-[role="alert"] { color: #b00020; }
-ul.habits { list-style: none; padding: 0; }
-ul.habits li { display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0; }
-ul.habits li > span:first-child { flex: 1; font-weight: 600; }
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --accent-hover: #1d4ed8;
+  --done: #16a34a;
+  --done-soft: #dcfce7;
+  --cell-empty: #e9edf3;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2.5rem 1rem 4rem;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 44rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Header --------------------------------------------------------------- */
+.app-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+/* Add-habit form ------------------------------------------------------- */
+.add-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.add-form > label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.add-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.add-row input:focus-visible,
+.check-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.field-error {
+  margin: 0.6rem 0 0;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+/* Buttons -------------------------------------------------------------- */
+button {
+  font: inherit;
+  cursor: pointer;
   border: 0;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.add-row button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.add-row button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.add-row button:disabled {
+  background: var(--cell-empty);
+  color: var(--muted);
+}
+
+/* Habit list + cards --------------------------------------------------- */
+.habits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+
+.habit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.habit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.habit-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  word-break: break-word;
+}
+
+.badge {
+  flex: none;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #166534;
+  background: var(--done-soft);
+}
+
+.badge-new {
+  color: var(--muted);
+  background: var(--cell-empty);
+}
+
+.habit-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Heatmap -------------------------------------------------------------- */
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-flow: column;
+  grid-auto-columns: 11px;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.day {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--cell-empty);
+}
+
+.day.checked {
+  background: var(--done);
+}
+
+.day.empty {
+  background: transparent;
+}
+
+/* Check button --------------------------------------------------------- */
+.check-btn {
+  margin-top: auto;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-size: 1rem;
+}
+
+.check-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.check-btn:disabled {
+  color: #14532d;
+  background: var(--done-soft);
+}
+
+/* Loading + empty ------------------------------------------------------ */
+.loading,
+.empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 1.5rem 0.75rem 3rem;
+  }
+
+  .add-row {
+    flex-direction: column;
+  }
 }
