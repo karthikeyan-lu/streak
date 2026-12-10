@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "plugin": "gse-one",
+  "created_at": "2026-12-10T15:43:45.431881Z",
+  "last_updated_at": "2026-12-10T15:44:37.209985Z",
+  "user_role": "",
+  "phases_completed": {
+    "setup": "",
+    "provision": "",
+    "secure": "",
+    "coolify": "",
+    "dns": ""
+  },
+  "server": {
+    "name": "",
+    "id": null,
+    "ipv4": "",
+    "ipv6": "",
+    "type": "cax21",
+    "datacenter": "fsn1"
+  },
+  "coolify": {
+    "url": "",
+    "version": ""
+  },
+  "domain": {
+    "base": "",
+    "registrar": ""
+  },
+  "cdn": {
+    "provider": "",
+    "enabled": false,
+    "bot_protection": false
+  },
+  "applications": [
+    {
+      "name": "streak-v06",
+      "project_name": "streak",
+      "deploy_user": "v06",
+      "subdomain": "streak-v06.gse.streamtex.org",
+      "url": "https://streak-v06.gse.streamtex.org",
+      "github_repo": "karthikeyan-lu/streak",
+      "branch": "main",
+      "type": "node",
+      "port": 3000,
+      "source_type": "public",
+      "coolify": {
+        "project_uuid": "hyjnag1yrupcbhkahhn9aaky",
+        "environment_uuid": "jzkanutxyrllwyenn6ou5svm",
+        "app_uuid": "7neh1ajah7wkipc9g4ufz2ay",
+        "server_uuid": "somdqy2zx1lhqhwcgeynpadq"
+      },
+      "resources": {
+        "memory_limit": "512m",
+        "cpu_limit": "0.5"
+      },
+      "created_at": "2026-12-10T15:44:37.209945Z",
+      "last_deploy_at": "2026-12-10T15:44:37.209945Z",
+      "status": "healthy"
+    }
+  ]
+}
