@@ -1,1 +1,9 @@
 .env
+# added by the ts stack
+node_modules/
+dist/
+coverage/
+data/
+.env.*
+!.env.example
+*.log
